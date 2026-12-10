@@ -102,6 +102,27 @@
   #endingDialogue .edLine{ font-size:12.5px; line-height:1.55; color:#444; margin:4px 0; }
   #endingDialogue .edLine b{ color:#c0392b; }
   #endingDialogue .edLine.stu b{ color:#2f7d22; }
+  /* 投稿入口 */
+  #submitFab{ position:absolute; right:10px; bottom:12px; z-index:22;
+           background:rgba(255,255,255,.9); color:#e8591b; border-radius:12px;
+           padding:7px 11px; font-size:12px; font-weight:800; box-shadow:0 3px 8px rgba(0,0,0,.18);
+           cursor:pointer; }
+  #submitFab:active{ transform:translateY(2px); }
+  #submitBox{ position:absolute; inset:0; z-index:70; display:none;
+           align-items:center; justify-content:center; padding:22px;
+           background:rgba(0,0,0,.45); backdrop-filter:blur(3px); }
+  #submitBox.show{ display:flex; }
+  #submitBox .card{ background:#fff; border-radius:20px; padding:22px; max-width:360px; width:100%;
+           box-shadow:0 12px 30px rgba(0,0,0,.3); }
+  #submitBox h2{ font-size:17px; color:#e8591b; margin-bottom:8px; }
+  #submitBox p{ font-size:12px; color:#666; line-height:1.6; margin-bottom:8px; }
+  #quoteInput{ width:100%; border:1px solid #ddd; border-radius:10px; padding:9px 10px;
+           font-family:inherit; font-size:14px; resize:none; }
+  #quoteInput:focus{ outline:none; border-color:#e8591b; }
+  #submitBtns{ display:flex; gap:8px; margin-top:10px; }
+  #submitBtns button{ flex:1; font-size:14px; padding:9px 0; }
+  #quoteMsg{ font-size:11px; color:#2f7d22; margin-top:6px; min-height:14px; }
+  #myQuotes{ margin-top:8px; font-size:11px; color:#888; line-height:1.5; }
   #combo{ position:absolute; z-index:25; font-weight:900; font-size:16px; color:#e8591b;
            pointer-events:none; opacity:0; }
 </style>
@@ -125,10 +146,26 @@
   <div id="combo"></div>
   <div id="floatLayer"></div>
 
+  <div id="submitFab">💬 投稿语录</div>
+
+  <div id="submitBox">
+    <div class="card">
+      <h2>💬 投稿你的导师语录</h2>
+      <p>把导师说过的原话写下来，保存后<b>立刻混进气泡池</b>，你下一局就有可能敲到自己的梗。</p>
+      <textarea id="quoteInput" rows="2" maxlength="40" placeholder="例：这个方向我十年前就想过"></textarea>
+      <div id="submitBtns">
+        <button class="btn-mode" id="quoteCancel">关闭</button>
+        <button class="btn-start" id="quoteSave">存进语录库</button>
+      </div>
+      <div id="quoteMsg"></div>
+      <div id="myQuotes"></div>
+    </div>
+  </div>
+
   <div id="hammer">🔨</div>
 
   <div id="panel">
-    <div class="card">
+    <div class="card" id="panelCard">
       <h1>🥕 这萝卜不能给你偷！</h1>
       <p>导师们正从洞里钻出来想偷你的萝卜，还不停念叨经典语录 👀</p>
       <p>挥起 <b>🔨 提醒锤</b>，把偷萝卜的导师赶回洞里！</p>
@@ -235,6 +272,7 @@ const LINES = [
   "写成故事，别流水账",
   "再想想，这真的解决了问题吗",
   "毕业要求你数清楚了没？",
+  "这个方向我三年前就想过，没做出来", "你先别急，我把邮件回完", "这篇投哪？先别投顶会", "我的学生三个月就做完了", "你的英文得练练，我改不动", "这个图例看不清，重画", "表格里这几个数字对不上", "组会别讲太细，留点悬念", "审稿意见我扫了一眼，还能救", "下次汇报别超时，后面还有人", "你师弟进度比你快，注意一下", "别周末来实验室，太卷了不好看", "这个合作方靠不靠谱？我拿不准", "基金本子你来写主体，我来润色", "评奖名额有限，先排一排", "答辩的时候别背稿子", "这个引用你自己查，我不记得了", "实验室的GPU别占着不用", "你这篇工作量够发两篇吗", "别把话说太满，审稿人很记仇", "我把你的名字放第二位了", "这个idea你先做，做出来算你的", "假期好好休息，邮件别回那么快", "你跟师妹讲清楚，别都压你身上", "这个结果和直觉不符，再想想", "补个可视化，让评委一眼看懂", "你问的这个问题很好，但我们先做实验", "师兄走之前你把代码交接一下", "这个会议去不去？你定了告诉我", "报销单填一下，月底就过期", "开题报告别写得太满，留余地", "你的进度条我看不到，做个月报", "这段代码谁写的？注释呢", "多复现两遍，别到时候自己都信了", "这个conference ranking 不太行", "我给你写的推荐信你收到了吗", "你毕业想留学术圈吗？早点想", "这个话题敏感，邮件里别写", "组里买服务器？先看预算", "你的海报我提三点，剩下的自己改", "面试的时候别说自己压力大", "这个方向太热了，抢不过大组", "你做的ppt我改了一版，你对比看", "别把所有结果都放进正文", "你师兄当年也卡在这一步", "钱不是问题，问题是你们进度", "下周我出差，你们自己开会", "这篇文章我再看看，先别投", "补实验的时候顺手把代码开源", "答辩委员我打过招呼了，你好好准备", "毕业快乐，记得常回来看看",
 ];
 const FACES = ["👨‍🏫","👩‍🏫","🧑‍🏫","👴","🧓","🤓","🧐","😠","😤","🦹","👺","🧔"];
 const NAMES = ["张导","李博","王教授","陈老师","赵PI","刘硕导","孙博后","周院士","吴老板","郑师祖"];
@@ -255,6 +293,42 @@ function randDialogue(){
   }
   return html;
 }
+
+/* ================= 玩家投稿语录（存本地，混入气泡池） ================= */
+const CUSTOM_KEY='mentorMole_customLines';
+function getCustomLines(){
+  try{ const a=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]'); return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[]; }
+  catch(e){ return []; }
+}
+function addCustomLine(t){
+  const list=getCustomLines();
+  if(list.length>=30) return 'full';
+  if(list.includes(t)) return 'dup';
+  list.push(t);
+  try{ localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); return 'ok'; }
+  catch(e){ return 'err'; }
+}
+(function initCustomUI(){
+  const fab=document.getElementById('submitFab'), box=document.getElementById('submitBox');
+  const input=document.getElementById('quoteInput'), msg=document.getElementById('quoteMsg');
+  const myEl=document.getElementById('myQuotes');
+  const render=()=>{ const l=getCustomLines();
+    myEl.innerHTML = l.length ? '我的投稿（'+l.length+'/30）：<br>'+l.map(x=>'· '+x).join('<br>') : ''; };
+  const open=()=>{ box.classList.add('show'); render(); input.value=''; msg.textContent=''; input.focus(); };
+  const close=()=>{ box.classList.remove('show'); };
+  fab.addEventListener('click',open);
+  document.getElementById('quoteCancel').addEventListener('click',close);
+  box.addEventListener('click',e=>{ if(e.target===box) close(); });
+  document.getElementById('quoteSave').addEventListener('click',()=>{
+    const t=input.value.trim();
+    if(!t){ msg.style.color='#999'; msg.textContent='先写一句吧～'; return; }
+    const r=addCustomLine(t);
+    if(r==='ok'){ msg.style.color='#2f7d22'; msg.textContent='已加入语录库！下一局就能敲到它 ✅'; input.value=''; render(); }
+    else if(r==='dup'){ msg.style.color='#999'; msg.textContent='这句已经存过啦'; }
+    else if(r==='full'){ msg.style.color='#e8591b'; msg.textContent='最多存 30 句，先删几条再投吧'; }
+    else{ msg.style.color='#e8591b'; msg.textContent='保存失败（浏览器可能禁用了本地存储）'; }
+  });
+})();
 
 /* ================= 游戏主体 ================= */
 const wrap=document.getElementById('field');
@@ -327,6 +401,13 @@ function buildField(){
 }
 function randLine(){
   let l; let guard=0;
+  // 约 1/4 概率抽中玩家自己投稿的语录
+  const custom=getCustomLines();
+  if(custom.length && Math.random()<0.25){
+    l=custom[Math.floor(Math.random()*custom.length)];
+    lastLines.push(l); if(lastLines.length>5) lastLines.shift();
+    return l;
+  }
   do{ l=LINES[Math.floor(Math.random()*LINES.length)]; guard++; }while(lastLines.includes(l)&&guard<20);
   lastLines.push(l); if(lastLines.length>5) lastLines.shift();
   return l;
@@ -489,7 +570,7 @@ function gameOver(){
   const isNew=score>=bestScore && score>0;
   if(score>bestScore){ bestScore=score; try{ localStorage.setItem('mentorMole_best',bestScore); }catch(e){} }
   document.getElementById('panel').classList.remove('hidden');
-  document.querySelector('.card').innerHTML=
+  document.getElementById('panelCard').innerHTML=
     `<h1>🥕 收工！</h1>
      <p>你一共赶跑了 <b style="color:#e8591b">${score}</b> 次偷萝卜的导师</p>
      ${isNew?'<p class="big" style="color:#d4380d">🎉 新纪录！刷新历史最高分</p>':`<p>距离历史最高 <b>${bestScore}</b> 还差 <b>${Math.max(0,bestScore-score)}</b> 下</p>`}
