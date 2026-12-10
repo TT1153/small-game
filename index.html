@@ -28,7 +28,7 @@
   .btn-mode{ background:#fff; color:#444; }
   button:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.18); }
   /* 萝卜 */
-  #radish{ position:absolute; top:96px; left:50%; transform:translateX(-50%); z-index:5;
+  #radish{ position:absolute; top:104px; left:50%; transform:translateX(-50%); z-index:6;
            font-size:54px; text-align:center; transition:filter .2s; }
   #radish.small{ font-size:40px; }
   #radishLabel{ font-size:12px; font-weight:800; color:#2f7d22; background:rgba(255,255,255,.8);
@@ -94,6 +94,14 @@
   .card .big{ font-size:15px; color:#2f7d22; font-weight:800; }
   .card button{ margin-top:10px; font-size:17px; padding:11px 26px; background:#ffd23f; color:#5a3b00; }
   .tip{ font-size:12px; color:#999; margin-top:8px; }
+  #endingDialogue{ margin-top:8px; margin-bottom:14px; background:#f6f7fb;
+           border:1px dashed #d5dbe8; border-radius:12px;
+           padding:9px 12px; max-width:320px; margin-left:auto; margin-right:auto; text-align:left; }
+  #endingDialogue .edTitle{ font-size:11px; font-weight:800; color:#e8591b;
+           text-align:center; letter-spacing:2px; margin-bottom:7px; }
+  #endingDialogue .edLine{ font-size:12.5px; line-height:1.55; color:#444; margin:4px 0; }
+  #endingDialogue .edLine b{ color:#c0392b; }
+  #endingDialogue .edLine.stu b{ color:#2f7d22; }
   #combo{ position:absolute; z-index:25; font-weight:900; font-size:16px; color:#e8591b;
            pointer-events:none; opacity:0; }
 </style>
@@ -237,6 +245,17 @@ const HIT_FACES = ["😵","😵‍💫","🥴","😫","😣","😖","🤕","☹�
 // 被赶跑时甩出的哀嚎台词
 const HIT_LINES = ["哎哟！","别赶我！","我还没讲完！","这块我审过了！","等下等下！","学生反了！","数据还在呢！","经费扣你！","下周别想毕业","慢点慢点！","有话好好说！","我的发际线！"];
 
+/* ================= 结算彩蛋：导师×学生 经典对话 ================= */
+const DIALOGUES = [[["导师", "我像你这么大的时候，一年发两篇。"], ["学生", "那您去年发了几篇？"], ["导师", "……我们聊聊你的初稿吧。"]], [["导师", "周末有什么安排？"], ["学生", "就跑跑实验。"], ["导师", "挺好，我周末再给你加点活。"]], [["导师", "引言再写得燃一点。"], ["学生", "『我们提出新方法』还不够燃？"], ["导师", "对，别吹过头。"]], [["导师", "你的初稿我看了，第一页写得很好。"], ["学生", "谢谢！那其余部分呢？"], ["导师", "向第一页看齐。"]], [["学生", "camera-ready 周五截止。"], ["导师", "正好，我周一把意见给你。"]], [["导师", "有空吗？"], ["学生", "有啊。"], ["导师", "太好了，我有个新想法给你。"]], [["导师", "再加个 baseline，就一个。"], ["学生", "这是本月第五个『就一个』了。"], ["导师", "看，你越来越快了。"]], [["学生", "这个结果复现不出来。"], ["导师", "没关系，负结果也是结果。"], ["学生", "那能发吗？"], ["导师", "复现出来再说。"]], [["导师", "找工作顺利吗？"], ["学生", "想去业界看看。"], ["导师", "可惜了，那张图还得你重画。"]], [["导师", "你汇报得很清楚。"], ["学生", "真的吗？"], ["导师", "是，我终于知道为什么走不通了。"]], [["导师", "署名顺序？录用了再定。"], ["学生", "要是拒了呢？"], ["导师", "那就定谁重写。"]], [["导师", "你毕业时间挺紧的。"], ["学生", "我知道。"], ["导师", "知道就好，科研就是这么快乐。"]], [["学生", "这里要引您的论文吗？"], ["导师", "有用就引。"], ["学生", "这是这方向唯一一篇。"], ["导师", "那太有用了。"]], [["导师", "审稿人说方法增量太大。"], ["学生", "您之前说很有新意啊。"], ["导师", "在审稿人眼里，什么都是增量。"]], [["导师", "把没把握的部分删了。"], ["学生", "那是论文大半内容。"], ["导师", "那就保留标题。"]], [["学生", "能请一天假吗？"], ["导师", "可以啊，别让实验知道就行。"]], [["导师", "最后一轮修改。"], ["学生", "您上周也这么说。"], ["导师", "这周也是，这叫一致性。"]], [["导师", "换个大模型跑一下。"], ["学生", "经费不够。"], ["导师", "那就写成 future work。"]], [["学生", "消融实验做完了。"], ["导师", "太好了，把主结果再给我看看。"], ["学生", "哪个？"], ["导师", "好看的那个。"]], [["导师", "不发表就灭亡。"], ["学生", "我爸是医生，这句我从小听到大。"]], [["导师", "说实话，这篇论文你读懂了吗？"], ["学生", "引它够用了。"], ["导师", "就这个精神。"]], [["学生", "组会九点？"], ["导师", "八点半，先喝咖啡。"], ["学生", "谁带？"], ["导师", "还没汇报的那个。"]], [["导师", "你写作进步很大。"], ["学生", "谢谢老师！"], ["导师", "我的标准也在涨。"]], [["学生", "这个 deadline 是真的吗？"], ["导师", "本来是真的，后来资助方提前了。"]], [["导师", "没有愚蠢的问题。"], ["学生", "那我问的时候您为什么叹气？"], ["导师", "那是另一种叹气。"]], [["导师", "摘要再短点。"], ["学生", "已经两句了。"], ["导师", "那就让这两句顶两句用。"]], [["学生", "我的代码终于跑通了。"], ["导师", "现在就提交。"], ["学生", "乱的那部分也交？"], ["导师", "尤其那部分，那叫你的心路历程。"]], [["导师", "你和合作者处得怎么样？"], ["学生", "挺复杂的。"], ["导师", "好，说明你们在真正合作。"]], [["导师", "你应该去会上做个报告。"], ["学生", "我有点紧张。"], ["导师", "紧张好，审稿人老远就闻得出自信。"]], [["学生", "科研就该这么难吗？"], ["导师", "要是简单，早有人把你这题目做完了。"]]];
+function randDialogue(){
+  const list = DIALOGUES[Math.floor(Math.random()*DIALOGUES.length)];
+  let html = "";
+  for(const [who,text] of list){
+    html += `<div class="edLine${who==="学生"?" stu":""}"><b>${who}：</b>${text}</div>`;
+  }
+  return html;
+}
+
 /* ================= 游戏主体 ================= */
 const wrap=document.getElementById('field');
 const radish=document.getElementById('radish');
@@ -293,13 +312,17 @@ function buildField(){
   }
   // 让 field 铺满中下部，上下均留出余量（顶部给 HUD/气泡，底部留白）
   const W=Math.min(window.innerWidth,900);
-  const topOff=Math.max(150, window.innerHeight*0.18);
+  // 关键：按 HUD 真实高度动态排布，避免 HUD 换行后压住萝卜
+  const hudH=document.getElementById('hud').offsetHeight||70;
+  const radishH=window.innerWidth<=480?40:54;      // 与小屏 .small 字号对应
+  const radishTop=hudH+10;                          // 萝卜紧贴 HUD 下方
+  const topOff=radishTop+radishH+22;                // 田地在萝卜下方，给气泡留空间
   const bottomPad=Math.max(28, window.innerHeight*0.05);
   wrap.style.top=topOff+'px';
   wrap.style.width=(W*0.92)+'px';
   wrap.style.height=Math.max(240, window.innerHeight-topOff-bottomPad)+'px';
   // 萝卜贴在田地上方，不压住第一排洞口与气泡
-  radish.style.top=Math.max(72, topOff-58)+'px';
+  radish.style.top=radishTop+'px';
   layout();
 }
 function randLine(){
@@ -472,7 +495,10 @@ function gameOver(){
      ${isNew?'<p class="big" style="color:#d4380d">🎉 新纪录！刷新历史最高分</p>':`<p>距离历史最高 <b>${bestScore}</b> 还差 <b>${Math.max(0,bestScore-score)}</b> 下</p>`}
      <p>最高连击 <b>${maxCombo}</b> · 打到第 <b>${level}</b> 关</p>
      <p class="big">${hearts>0?'萝卜守住了，导师空手而归 🎉':'萝卜被偷光了，导师今晚加餐 😂'}</p>
+     <div id="endingDialogue"></div>
      <button id="panelStart">再来一局</button>`;
+  document.getElementById('endingDialogue').innerHTML =
+    '<div class="edTitle">🎓 组会实录</div>' + randDialogue();
   bindStart();
 }
 function applyModeUI(){
